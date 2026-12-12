@@ -98,7 +98,11 @@ export async function listExpenses(f: ExpenseFilter) {
   if (f.categoryId === "none") conds.push(sql`${expenses.categoryId} is null`);
   else if (f.categoryId) conds.push(eq(expenses.categoryId, f.categoryId));
   if (f.status) conds.push(eq(expenses.status, f.status));
-  if (f.q) conds.push(sql`(${expenses.payeeName} ilike ${"%" + f.q + "%"} or ${expenses.memo} ilike ${"%" + f.q + "%"})`);
+  if (f.q) {
+    const escaped = f.q.replace(/[\\%_]/g, "\\$&");
+    const pattern = `%${escaped}%`;
+    conds.push(sql`(${expenses.payeeName} ilike ${pattern} escape '\\' or ${expenses.memo} ilike ${pattern} escape '\\')`);
+  }
   return db.select().from(expenses).where(and(...conds)).orderBy(desc(expenses.occurredAt));
 }
 

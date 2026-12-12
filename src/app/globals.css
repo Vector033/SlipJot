@@ -89,6 +89,23 @@ textarea,
 select {
   caret-color: var(--color-red);
 }
+@media (pointer: coarse), (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+a,
+button,
+[role="button"],
+input,
+select,
+textarea,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
 a {
   text-underline-offset: 0.2em;
 }
@@ -171,6 +188,11 @@ html {
       rgb(238 240 242 / 0.9) 4px 8px
     );
     backdrop-filter: blur(12px) saturate(1.08);
+    overscroll-behavior: contain;
+  }
+  dialog,
+  [role="dialog"] {
+    overscroll-behavior: contain;
   }
 
   /* #3 Thermal Gradient fills strictly for high-usage budget bars (zero purple). */
@@ -337,20 +359,20 @@ html {
     @apply w-full rounded-xl border-2 border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-ink;
   }
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red px-5 py-2.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-red-deep active:translate-y-px active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red px-5 py-2.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 active:translate-y-px active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-plate {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-plate-deep/30 bg-plate px-6 py-3 text-base font-bold text-ink transition-[background-color,transform,box-shadow] duration-150 hover:bg-plate-deep active:translate-y-px active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-plate-deep/30 bg-plate px-6 py-3 text-base font-bold text-ink transition-[background-color,transform,box-shadow] duration-150 active:translate-y-px active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
     box-shadow: 0 4px 12px -4px rgb(245 158 11 / 0.4);
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-[background-color,border-color,color,transform] hover:border-ink active:scale-[0.98] disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-[background-color,border-color,color,transform] active:scale-[0.98] disabled:opacity-60;
   }
   .btn-ghost-red {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-on-red-2/60 px-5 py-3 text-base font-semibold text-white transition-[background-color,border-color,color] hover:border-white hover:bg-red-deep;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-on-red-2/60 px-5 py-3 text-base font-semibold text-white transition-[background-color,border-color,color] active:scale-[0.98];
   }
   .btn-danger {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-danger hover:bg-red-soft disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-danger transition-[background-color,transform] active:scale-[0.98] disabled:opacity-60;
   }
   /* 36px tall to the eye, 44px to the thumb. */
   .chip::after {
@@ -359,11 +381,35 @@ html {
     inset: -4px 0;
   }
   .chip {
-    @apply relative inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-line bg-white px-3 text-sm font-medium whitespace-nowrap text-ink-2 transition-[background-color,border-color,color] hover:border-ink-3;
+    @apply relative inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-line bg-white px-3 text-sm font-medium whitespace-nowrap text-ink-2 transition-[background-color,border-color,color,transform] active:scale-[0.98];
   }
   /* The lit stop: refined warm amber, zero black outline. */
   .chip-on {
-    @apply border-plate-deep/40 bg-plate-soft font-semibold text-ink shadow-xs hover:border-plate-deep;
+    @apply border-plate-deep/40 bg-plate-soft font-semibold text-ink shadow-xs;
+  }
+  @media (hover: hover) {
+    .btn-primary:hover {
+      background-color: var(--color-red-deep);
+    }
+    .btn-plate:hover {
+      background-color: var(--color-plate-deep);
+    }
+    .btn:hover {
+      border-color: var(--color-ink);
+    }
+    .btn-ghost-red:hover {
+      border-color: #ffffff;
+      background-color: var(--color-red-deep);
+    }
+    .btn-danger:hover {
+      background-color: var(--color-red-soft);
+    }
+    .chip:hover {
+      border-color: var(--color-ink-3);
+    }
+    .chip-on:hover {
+      border-color: var(--color-plate-deep);
+    }
   }
   .notice {
     @apply rounded-2xl px-4 py-3 text-sm;

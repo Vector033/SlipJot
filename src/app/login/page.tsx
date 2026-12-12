@@ -104,7 +104,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </div>
             )}
             <p className="mt-7 border-t border-line pt-4 text-sm leading-relaxed text-ink-3">
-              <ThaiPhrases text="รูปสลิปถูกลบหลังคุณยืนยันรายการ| เก็บเลขบัญชีแค่ 4 ตัวท้าย| และลบข้อมูลทั้งหมดได้เอง|จากหน้าตั้งค่า" />
+              <ThaiPhrases text="รูปสลิปถูกลบหลังคุณยืนยันรายการ| เก็บเลขบัญชีแค่ 4 ตัวท้าย| และลบข้อมูลทั้งหมดได้เอง|จากหน้าตั้งค่า" />{" "}
+              <Link href="/privacy" className="inline-flex min-h-11 items-center font-medium text-ink-2 underline hover:text-ink">
+                อ่านนโยบายความเป็นส่วนตัว
+              </Link>
             </p>
           </div>
         </div>

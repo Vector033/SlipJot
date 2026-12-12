@@ -5,11 +5,26 @@ import { passwordProblem, passwordRules } from "./password";
 describe("safeNext", () => {
   it("keeps local paths", () => {
     expect(safeNext("/app/settings?linked=google")).toBe("/app/settings?linked=google");
+    expect(safeNext("/app", "", "/app")).toBe("/app");
+    expect(safeNext("/app?month=2026-12", "", "/app")).toBe("/app?month=2026-12");
   });
-  it("rejects other sites and protocol-relative URLs", () => {
-    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "", null]) {
+  it("rejects other sites, protocol-relative URLs, control chars, and prefix bypasses", () => {
+    for (const bad of [
+      "https://evil.example",
+      "//evil.example",
+      "/\\evil.example",
+      "javascript:alert(1)",
+      "/app\r\nLocation: https://evil.example",
+      "/app\tfoo",
+      "/app\\foo",
+      "/app\u0000",
+      "",
+      null,
+    ]) {
       expect(safeNext(bad)).toBe("/app");
     }
+    expect(safeNext("/apple", "", "/app")).toBe("");
+    expect(safeNext("/login", "", "/app")).toBe("");
   });
 });
 

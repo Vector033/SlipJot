@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
     ]),
   ),
   poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   async headers() {
     return [
       // Baseline hardening on every response. The per-request CSP (with its nonce) is set in src/proxy.ts.

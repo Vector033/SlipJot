@@ -151,12 +151,14 @@ export default async function SettingsPage({ searchParams }: PageProps<"/app/set
             </div>
           </form>
 
-          <p className="mt-4 text-sm text-ink-3">
-            <span className="inline-block">ลบบัญชี เปลี่ยนรหัสผ่าน หรือเชื่อม Google ได้ที่</span>{" "}
-            <Link href="/app/settings/account" className="inline-block font-semibold text-ink underline">
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <Link href="/app/settings/account" className="btn">
               บัญชีและความปลอดภัย
             </Link>
-          </p>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center px-2 text-sm text-ink-2 underline hover:text-ink">
+              นโยบายความเป็นส่วนตัว
+            </Link>
+          </div>
         </div>
       </section>
     </div>

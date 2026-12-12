@@ -121,6 +121,6 @@ test("demo account opens without a password and cannot be wiped", async ({ page 
   await page.getByLabel('พิมพ์ "ลบ" เพื่อยืนยัน', { exact: true }).fill("ลบ");
   await page.getByRole("button", { name: "ลบข้อมูลทั้งหมด" }).click();
   await expect(page).toHaveURL(/demo=1/);
-  await page.goto("/app?month=2026-10");
+  await page.goto("/app");
   await expect(page.getByTestId("month-total").locator(".sr-only")).not.toHaveText("0.00");
 });

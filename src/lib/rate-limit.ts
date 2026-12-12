@@ -28,17 +28,27 @@ export const LIMITS = {
 } satisfies Record<string, Limit>;
 
 function secret() {
-  return process.env.RATE_LIMIT_SECRET || process.env.SUPABASE_SECRET_KEY || "dev-only-rate-limit-secret";
+  const key = process.env.RATE_LIMIT_SECRET || process.env.SUPABASE_SECRET_KEY;
+  if (key) return key;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("RATE_LIMIT_SECRET or SUPABASE_SECRET_KEY must be set in production");
+  }
+  return "dev-only-rate-limit-secret";
 }
 
 function hashKey(name: string, subject: string) {
   return `${name}:${createHmac("sha256", secret()).update(subject.toLowerCase()).digest("base64url").slice(0, 32)}`;
 }
 
-/** Client IP as Vercel reports it (first x-forwarded-for hop), or "unknown". */
+/** Client IP from Vercel edge headers first, falling back to standard proxy headers or "unknown". */
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  return (
+    h.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip")?.trim() ||
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
 }
 
 export class RateLimitError extends Error {

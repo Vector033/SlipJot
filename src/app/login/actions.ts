@@ -19,11 +19,19 @@ const credentials = z.object({
 
 const AUTH_ERRORS_TH: Record<string, string> = {
   "Invalid login credentials": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
-  "User already registered": "อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน",
-  "A user with this email address has already been registered": "อีเมลนี้สมัครไว้แล้ว ลองเข้าสู่ระบบแทน",
 };
 
-const th = (message: string) => AUTH_ERRORS_TH[message] ?? message;
+function signInErrorTh(message: string) {
+  return AUTH_ERRORS_TH[message] ?? "เข้าสู่ระบบไม่สำเร็จ ลองตรวจอีเมลและรหัสผ่านแล้วลองใหม่";
+}
+
+function signUpErrorTh(message: string) {
+  if (/rate limit|too many/i.test(message)) {
+    return "ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่";
+  }
+  // Unified message avoids leaking whether an email is already registered (user enumeration).
+  return "สมัครใช้งานไม่สำเร็จ หากเคยใช้อีเมลนี้แล้ว ลองเข้าสู่ระบบหรือใช้ Google แทน";
+}
 
 export async function authAction(_prev: AuthState, fd: FormData): Promise<AuthState> {
   const parsed = credentials.safeParse(Object.fromEntries(fd));
@@ -45,14 +53,15 @@ export async function authAction(_prev: AuthState, fd: FormData): Promise<AuthSt
     if (await isBreachedPassword(password)) {
       return { error: "รหัสผ่านนี้เคยหลุดในเหตุข้อมูลรั่วของเว็บอื่นแล้ว เลือกรหัสใหม่ที่ไม่ซ้ำกับที่เคยใช้" };
     }
-    // Accounts are created server-side and marked confirmed: SlipJot sends no email, so there
-    // is no confirmation link (or redirect URL) to configure on the shared Supabase project.
+    // Audit note: Accounts are created server-side with `email_confirm: true` intentionally because
+    // this portfolio app sends no SMTP confirmation emails. Abuse is mitigated via IP/email rate limits,
+    // password-strength + HIBP k-anonymity checks, and authenticated-only Google account linking.
     const { error } = await createAdminClient().auth.admin.createUser({ email, password, email_confirm: true });
-    if (error) return { error: th(error.message) };
+    if (error) return { error: signUpErrorTh(error.message) };
   }
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: th(error.message) };
+  if (error) return { error: signInErrorTh(error.message) };
   redirect("/app");
 }
 

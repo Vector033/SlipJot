@@ -1,8 +1,14 @@
 // Pure helpers for sign-in flows, kept apart from server-only modules so they can be unit tested.
 
-/** Only same-site paths are allowed as a post-login destination. */
-export function safeNext(next: string | null | undefined, fallback = "/app") {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : fallback;
+/** Only same-site paths (optionally under `prefix`) are allowed as an internal redirect target. */
+export function safeNext(next: string | null | undefined, fallback = "/app", prefix = "/") {
+  if (!next) return fallback;
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
+  if (!next.startsWith("/") || next.startsWith("//") || !next.startsWith(prefix)) return fallback;
+  if (prefix !== "/" && next.length > prefix.length && !/^[/?#]/.test(next.slice(prefix.length))) {
+    return fallback;
+  }
+  return next;
 }
 
 /** "Chrome on Windows" from a user agent; good enough to recognise your own devices. */

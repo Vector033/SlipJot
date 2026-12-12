@@ -6,12 +6,31 @@ export function googleEnabled() {
   return process.env.GOOGLE_AUTH_ENABLED === "true";
 }
 
-/** The site's own origin, from the request, for OAuth redirect URLs. */
+/** Pure origin resolver so OAuth redirects cannot be poisoned by spoofed request headers. */
+export function resolveOrigin(env: NodeJS.ProcessEnv, devHost?: string | null): string {
+  const configured = env.APP_URL || env.NEXT_PUBLIC_SITE_URL;
+  if (configured) {
+    const parsed = new URL(configured);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.origin;
+    }
+  }
+  const vercelHost = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
+  if (vercelHost) {
+    const cleanHost = vercelHost.replace(/^https?:\/\//, "").split("/")[0];
+    if (cleanHost) return `https://${cleanHost}`;
+  }
+  if (devHost && /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(devHost)) {
+    return `http://${devHost}`;
+  }
+  if (env.NODE_ENV === "production") {
+    throw new Error("APP_URL or NEXT_PUBLIC_SITE_URL must be configured in production");
+  }
+  return "http://localhost:3015";
+}
+
+/** Canonical site origin for OAuth redirect URLs. */
 export async function requestOrigin() {
   const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "https";
-  return `${proto}://${host}`;
+  return resolveOrigin(process.env, h.get("host"));
 }

@@ -58,8 +58,15 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims && request.nextUrl.pathname.startsWith("/app")) {
+  let hasClaims = false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    hasClaims = !!data?.claims;
+  } catch {
+    // Public routes keep rendering if Supabase auth has a transient hiccup; /app verifies again in requireUser.
+    hasClaims = false;
+  }
+  if (!hasClaims && request.nextUrl.pathname.startsWith("/app")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -72,7 +79,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|sw.js|api/health|api/cron/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
       // Link prefetches don't render a document, so they need neither a nonce nor a session check.
       missing: [
         { type: "header", key: "next-router-prefetch" },

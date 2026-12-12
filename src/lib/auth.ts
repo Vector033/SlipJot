@@ -14,7 +14,11 @@ export const requireUser = cache(async (): Promise<SessionUser> => {
 });
 
 export const getOptionalUser = cache(async (): Promise<SessionUser | null> => {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user ? { id: data.user.id, email: data.user.email ?? "" } : null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    return data.user ? { id: data.user.id, email: data.user.email ?? "" } : null;
+  } catch {
+    return null;
+  }
 });

@@ -33,6 +33,8 @@ export function LoginForm({ initialMode = "signin" }: { initialMode?: "signin" |
           type="email"
           required
           autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
           inputMode="email"
           className="input"
           value={email}

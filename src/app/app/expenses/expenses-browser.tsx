@@ -126,9 +126,9 @@ export function ExpensesBrowser({
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">รายการ</h1>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           <MonthNav month={month} path="/app/expenses" params={navParams} />
-          <Link href="/app/expenses/new" className="btn" aria-label="เพิ่มรายการเอง">
+          <Link href="/app/expenses/new" className="btn shrink-0" aria-label="เพิ่มรายการเอง">
             <Plus className="size-4" aria-hidden /> <span className="hidden sm:inline">เพิ่มเอง</span>
           </Link>
         </div>
@@ -155,6 +155,7 @@ export function ExpensesBrowser({
           ref={inputRef}
           name="q"
           type="search"
+          enterKeyHint="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="ค้นหาผู้รับหรือบันทึกช่วยจำ"

@@ -7,6 +7,7 @@ import * as data from "@/lib/data";
 import { createAdminClient, isDemoUser } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/auth-utils";
 import { fromLocalInput } from "@/lib/core/format";
 
 const form = (fd: FormData) => Object.fromEntries(fd) as Record<string, string>;
@@ -50,7 +51,8 @@ export async function saveExpenseAction(_prev: FormState, fd: FormData): Promise
   if (!parsed.success) return { error: firstIssue(parsed.error) };
   await data.updateExpense(id.data, parsed.data, f.intent === "confirm");
   revalidateAll();
-  if (f.redirectTo?.startsWith("/app")) redirect(f.redirectTo);
+  const next = safeNext(f.redirectTo, "", "/app");
+  if (next) redirect(next);
   return { ok: true };
 }
 
@@ -66,8 +68,8 @@ export async function deleteExpenseAction(fd: FormData) {
   const id = uuid.parse(form(fd).id);
   await data.deleteExpense(id);
   revalidateAll();
-  const to = form(fd).redirectTo;
-  if (to?.startsWith("/app")) redirect(to);
+  const next = safeNext(form(fd).redirectTo, "", "/app");
+  if (next) redirect(next);
 }
 
 const categorySchema = z.object({

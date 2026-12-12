@@ -318,8 +318,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             )}
           </div>
         </div>
-        <footer className="relative z-10 mx-auto max-w-6xl px-4 pb-8 text-xs text-on-red-2 sm:px-6 lg:px-8">
-          <ThaiPhrases text="SlipJot เป็นโปรเจกต์ส่วนตัว| อ่านสลิปจากรูปเท่านั้น| ไม่ได้ยืนยันการโอนกับธนาคาร" />
+        <footer className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pb-8 text-xs text-on-red-2 sm:px-6 lg:px-8">
+          <p>
+            <ThaiPhrases text="SlipJot เป็นโปรเจกต์ส่วนตัว| อ่านสลิปจากรูปเท่านั้น| ไม่ได้ยืนยันการโอนกับธนาคาร" />
+          </p>
+          <Link href="/privacy" className="inline-flex min-h-11 items-center underline hover:text-white">
+            นโยบายความเป็นส่วนตัว
+          </Link>
         </footer>
       </div>
     </main>
