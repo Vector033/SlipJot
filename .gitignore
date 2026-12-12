@@ -50,9 +50,12 @@ next-env.d.ts
 .vercel
 .env*
 
-# impeccable runtime artefacts (screenshots, caches); design.json and surfaces/ are committed
-.impeccable/review/
-.impeccable/hook.cache.json
-
-# Local handoff notes between sessions
+# Local AI agent notes, handoffs, and tooling (kept out of public repo)
+HANDOFF.md
 NEXT_SESSION.md
+AGENTS.md
+CLAUDE.md
+CLAUDE_*.md
+.claude/
+.impeccable/
+brag-output/
