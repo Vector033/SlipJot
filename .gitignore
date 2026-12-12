@@ -50,11 +50,10 @@ next-env.d.ts
 .vercel
 .env*
 
-# Local AI agent notes, handoffs, and tooling (kept out of public repo)
+# Local AI agent notes, handoffs, and tooling (kept out of public repo; CLAUDE.md stays tracked)
 HANDOFF.md
 NEXT_SESSION.md
 AGENTS.md
-CLAUDE.md
 CLAUDE_*.md
 .claude/
 .impeccable/
