@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, EyeOff, MessageCircleQuestion, ShieldCheck } from "lucide-react";
+import { DeletedBanner } from "@/components/deleted-banner";
 import { Logo } from "@/components/logo";
 import { SongthaewContours } from "@/components/songthaew-contours";
 import { SongthaewShader } from "@/components/songthaew-shader";
 import { ThaiPhrases } from "@/components/thai-phrases";
-import { getOptionalUser } from "@/lib/auth";
 import { demoEmail } from "@/lib/supabase/admin";
 import { DemoButton } from "./login/demo-button";
 import { RouteBoardDemo } from "./route-board-demo";
@@ -20,9 +21,8 @@ const ACCURACY = [
   { bank: "กรุงศรีฯ", ocr: 100, gemini: 100 },
 ];
 
-export default async function Home({ searchParams }: PageProps<"/">) {
-  const [user, sp] = await Promise.all([getOptionalUser(), searchParams]);
-  const hasDemo = !!demoEmail() && !user;
+export default function Home() {
+  const hasDemo = !!demoEmail();
 
   return (
     <main className="flex-1">
@@ -32,18 +32,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <Logo tone="white" />
           <Link
-            href={user ? "/app" : "/login"}
+            href="/login"
             className="inline-flex min-h-11 items-center rounded-xl border-2 border-white/40 px-4 text-sm font-semibold whitespace-nowrap hover:border-white"
           >
-            {user ? "เปิดแอป" : "เข้าสู่ระบบ"}
+            เข้าสู่ระบบ
           </Link>
         </header>
 
-        {sp.deleted && (
-          <p className="relative z-10 mx-auto mb-2 max-w-6xl px-4 text-sm font-semibold text-white sm:px-6 lg:px-8" role="status">
-            ลบบัญชีและข้อมูลทั้งหมดแล้ว
-          </p>
-        )}
+        <Suspense fallback={null}>
+          <DeletedBanner />
+        </Suspense>
 
         <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 px-4 pt-6 pb-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:px-8 lg:pt-10 lg:pb-20">
           <div>
@@ -61,22 +59,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <ThaiPhrases text="ส่งรูปสลิปโอนเงิน|จากแอปธนาคาร| SlipJot| อ่านยอด เวลา ผู้รับ| แล้วพาไปลงหมวดให้| ใบไหนไม่แน่ใจ|จะถามคุณก่อนบันทึก" />
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              {user ? (
-                <Link href="/app/upload" className="btn-plate">
-                  ส่งสลิป <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              ) : hasDemo ? (
+              {hasDemo ? (
                 <DemoButton onRed label="ลองดูบัญชีเดโม" />
               ) : (
                 <Link href="/login" className="btn-plate">
                   เริ่มใช้งาน <ArrowRight className="size-4" aria-hidden />
                 </Link>
               )}
-              {!user && (
-                <Link href="/login?mode=signup" className="btn-ghost-red">
-                  สมัครแล้วส่งสลิปจริง
-                </Link>
-              )}
+              <Link href="/login?mode=signup" className="btn-ghost-red">
+                สมัครแล้วส่งสลิปจริง
+              </Link>
             </div>
             <p className="mt-4 flex items-start gap-2 text-sm text-on-red-2">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-white" aria-hidden />
@@ -312,8 +304,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             {hasDemo ? (
               <DemoButton onRed label="ลองดูบัญชีเดโม" />
             ) : (
-              <Link href={user ? "/app" : "/login"} className="btn-plate">
-                {user ? "เปิดแอป" : "เริ่มใช้งาน"} <ArrowRight className="size-4" aria-hidden />
+              <Link href="/login" className="btn-plate">
+                เริ่มใช้งาน <ArrowRight className="size-4" aria-hidden />
               </Link>
             )}
           </div>

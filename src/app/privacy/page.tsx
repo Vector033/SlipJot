@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { ThaiPhrases } from "@/components/thai-phrases";
-import { getOptionalUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "ความเป็นส่วนตัวและเงื่อนไขการใช้งาน",
@@ -17,9 +16,7 @@ const SUBPROCESSORS = [
   { name: "Have I Been Pwned API", role: "ตรวจรหัสผ่านรั่วด้วย k-anonymity (ส่งเฉพาะ 5 ตัวแรกของ SHA-1)" },
 ] as const;
 
-export default async function PrivacyPage() {
-  const user = await getOptionalUser();
-
+export default function PrivacyPage() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="on-red songthaew-enamel text-white">
@@ -28,19 +25,19 @@ export default async function PrivacyPage() {
             <Logo tone="white" />
           </Link>
           <Link
-            href={user ? "/app" : "/login"}
+            href="/login"
             className="inline-flex min-h-11 items-center rounded-xl border-2 border-white/40 px-4 text-sm font-semibold whitespace-nowrap hover:border-white"
           >
-            {user ? "เปิดแอป" : "เข้าสู่ระบบ"}
+            เข้าสู่ระบบ
           </Link>
         </div>
         <div className="trim" />
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <Link href={user ? "/app/settings" : "/"} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-ink">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
-          {user ? "กลับไปหน้าตั้งค่า" : "กลับหน้าแรก"}
+          กลับหน้าแรก
         </Link>
 
         <header>
@@ -106,8 +103,8 @@ export default async function PrivacyPage() {
           <div className="space-y-3 p-5 text-sm leading-relaxed text-ink-2 sm:text-base">
             <p>
               คุณเป็นเจ้าของข้อมูลทั้งหมด สามารถส่งออกรายการเป็นไฟล์ CSV ลบรายการและกฎที่ระบบจำไว้ทั้งหมด หรือลบบัญชีถาวรได้เองทุกเมื่อใน{" "}
-              <Link href={user ? "/app/settings" : "/login"} className="font-semibold text-ink underline">
-                {user ? "หน้าตั้งค่า" : "หน้าตั้งค่าหลังเข้าสู่ระบบ"}
+              <Link href="/app/settings" className="font-semibold text-ink underline">
+                หน้าตั้งค่า
               </Link>
             </p>
             <p className="text-xs text-ink-3">

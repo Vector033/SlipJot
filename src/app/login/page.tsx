@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { SongthaewContours } from "@/components/songthaew-contours";
 import { ThaiPhrases } from "@/components/thai-phrases";
+import { getOptionalUser } from "@/lib/auth";
 import { demoEmail } from "@/lib/supabase/admin";
 import { DemoButton } from "./demo-button";
 import { googleEnabled } from "@/lib/site";
@@ -11,7 +13,8 @@ import { GoogleButton, LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "เข้าสู่ระบบ" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const sp = await searchParams;
+  const [user, sp] = await Promise.all([getOptionalUser(), searchParams]);
+  if (user) redirect("/app");
   return (
     <main className="flex flex-1 flex-col lg:flex-row">
       <div className="on-red songthaew-enamel relative overflow-hidden text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between">

@@ -32,8 +32,26 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   async headers() {
+    const dev = process.env.NODE_ENV === "development";
+    const staticCsp = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' blob: data:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "worker-src 'self'",
+      "manifest-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      ...(dev ? [] : ["upgrade-insecure-requests"]),
+    ].join("; ");
+
     return [
-      // Baseline hardening on every response. The per-request CSP (with its nonce) is set in src/proxy.ts.
+      // Baseline hardening on every response. Dynamic routes (/app/*, /login, /auth/*)
+      // override Content-Security-Policy with a per-request nonce in src/proxy.ts.
       {
         source: "/:path*",
         headers: [
@@ -44,8 +62,15 @@ const nextConfig: NextConfig = {
           { key: "permissions-policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
           { key: "cross-origin-opener-policy", value: "same-origin" },
           { key: "x-dns-prefetch-control", value: "off" },
+          ...(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production"
+            ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+            : []),
         ],
       },
+      ...["/", "/privacy"].map((source) => ({
+        source,
+        headers: [{ key: "content-security-policy", value: staticCsp }],
+      })),
       // The service worker must never be served stale, or share-target fixes never reach phones.
       { source: "/sw.js", headers: [{ key: "cache-control", value: "no-cache" }] },
     ];
