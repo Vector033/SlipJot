@@ -19,13 +19,14 @@
 ## 2. หลักการทำงานและเทคนิคที่ใช้ (Engineering Standards)
 
 ### A. Always-On & Data Reliability (Vercel + Supabase Free Tier)
-- **กัน Supabase Free-Tier 7-Day Pause:** ใช้ Vercel Cron ใน `vercel.json` (`0 3 * * 1,3,5` — จ/พ/ศ 03:00 UTC, ไม่ดับเองหลัง 60 วันเหมือน GitHub Actions) ยิง `GET /api/cron/keepalive` ที่ตรวจ `CRON_SECRET` แบบ `crypto.timingSafeEqual`
+- **กัน Supabase Free-Tier 7-Day Pause:** ใช้ Vercel Cron ใน `vercel.json` (`0 3 * * 1` — ทุกวันจันทร์ 03:00 UTC, ไม่ดับเองหลัง 60 วันเหมือน GitHub Actions) ยิง `GET /api/cron/keepalive` ที่ตรวจ `CRON_SECRET` แบบ `crypto.timingSafeEqual`
+- **Static Edge & Caching:** หน้า `/` และ `/privacy` prerender แบบ static (`X-Vercel-Cache: HIT`, ไม่เรียก serverless); `GET /api/health` (timeout 4s) แคชผล `200 OK` ที่ CDN (`s-maxage=60, stale-while-revalidate=300`) และส่ง `no-store` เมื่อ `503`
 - **Maintenance ในรอบเดียว:** Keep-alive ยิงทั้ง Postgres (`select 1`) + Supabase Auth API, ล้างรูปสลิปหมดอายุ (`purgeExpiredImages`) และลบ `rate_limits` เก่าเกิน 2 วัน
 - **Portfolio Demo สดใหม่ตลอด:** รีเซ็ตข้อมูลเดโมทุกวันจันทร์อัตโนมัติใน SQL transaction เดียว (`src/lib/demo-reset.ts`) โดยใช้ rolling window 90 วันย้อนหลัง (เดือนปัจจุบันมีข้อมูลเสมอ) และคง `auth.users` เดิมไว้ไม่เตะ session
-- **Pooler & Graceful Resilience:** คุม `DB_POOL_MAX=3` (`connect_timeout: 10`, `max_lifetime: 300`) กันชนลิมิต 15 connections ของ Supabase session pooler; มี `GET /api/health` (timeout 4s, no-store) สำหรับ UptimeRobot; ครอบ auth check ใน `src/proxy.ts` และ `getOptionalUser()` ด้วย `try/catch` + root `src/app/error.tsx` เพื่อให้หน้า `/` ไม่ล่ม 500 หาก DB สะดุดชั่วคราว
+- **Pooler & Graceful Resilience:** คุม `DB_POOL_MAX=3` (`connect_timeout: 10`, `max_lifetime: 300`) กันชนลิมิต 15 connections ของ Supabase session pooler; `src/proxy.ts` มี `sb-*` cookie short-circuit และ `try/catch` รอบ `getClaims()` + root `src/app/error.tsx` กันล่ม 500 หาก DB/Auth สะดุดชั่วคราว
 
 ### B. Web Security & PDPA Compliance (30-Point Audit Standard)
-- **Headers & Build:** Per-request nonce CSP (`strict-dynamic`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `X-Frame-Options: DENY`, `nosniff`, `poweredByHeader: false`, `productionBrowserSourceMaps: false`
+- **Headers & Bot Defense:** Dynamic routes (`/app/*`, `/login`, `/auth/*`) ใช้ per-request nonce CSP (`strict-dynamic`, `frame-ancestors 'none'`, `object-src 'none'`) ผ่าน `src/proxy.ts` ส่วน `/` และ `/privacy` ใช้ static CSP ใน `next.config.ts`; รวม HSTS, `X-Frame-Options: DENY`, `nosniff`, `poweredByHeader: false`, `productionBrowserSourceMaps: false`, `src/app/robots.ts` บล็อก AI scrapers 16 ตัว (เปิด index เฉพาะ `/` และ `/privacy`) คู่กับ Vercel Edge Firewall (`403`)
 - **Canonical Origin & Redirect Guards:** ใช้ `APP_URL` (`src/lib/site.ts`) เป็น canonical origin สำหรับ OAuth/callback ไม่เชื่อ `Origin`/`X-Forwarded-Host` ที่ปลอมได้; ตรวจ internal redirect ทุกจุดด้วย `safeNext()` (บล็อก `//`, `\`, control chars, prefix bypass)
 - **Auth & Abuse Protection:** httpOnly session cookies, HIBP k-anonymity breached-password check, Postgres HMAC rate limiting (อ่าน `x-vercel-forwarded-for` ก่อน, บังคับมี secret ใน prod), รวมข้อความ error ตอนสมัครเพื่อลด User Enumeration, CSRF check (`isSameOrigin`) บน route handlers
 - **Input & AI Safety:** ล้าง EXIF/GPS ด้วยการ re-encode รูปก่อนประมวลผล (`image-safety.ts`), escape `%`/`_`/`\` ใน `ilike`, ใส่ prompt-injection boundary + sanitize/จำกัดความยาว input ก่อนส่ง Gemini (`categorize-llm.ts`)

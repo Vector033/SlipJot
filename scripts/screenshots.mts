@@ -27,15 +27,16 @@ for (const [kind, opts] of [
 
   await page.goto(`${base}/`);
   await shoot("landing");
-  await shoot("landing-full", true);
+  await page.goto(`${base}/privacy`);
+  await shoot("privacy");
   await page.goto(`${base}/login`);
   await shoot("login");
 
   await page.getByRole("button", { name: /บัญชีเดโม/ }).click();
   await page.waitForURL(/\/app$/);
   for (const [name, path] of [
-    ["dashboard", "/app?month=2026-10"],
-    ["expenses", "/app/expenses?month=2026-10"],
+    ["dashboard", "/app"],
+    ["expenses", "/app/expenses"],
     ["review", "/app/review"],
     ["upload", "/app/upload"],
     ["settings", "/app/settings"],
